@@ -66,3 +66,10 @@ the score formula, configuration, and tests. Run tests with
 ```bash
 docker-compose up --build
 ```
+
+## Experiment and demo documentation
+
+- [EDA and preprocessing guide](./data/README.md)
+- [System architecture](./docs/system_architecture.md)
+- [Maximum 6-minute demo plan](./docs/demo_video.md)
+- [Reproducible experiment runner](./notebooks/run_experiment.py)

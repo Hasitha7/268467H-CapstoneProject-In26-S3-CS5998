@@ -1,0 +1,17 @@
+pair_id,resume_text,job_description,human_label
+1,"Python developer with FastAPI, SQL, Docker, Git, pandas and REST API experience.","Python and FastAPI backend developer with SQL, Docker, pandas and REST API experience.",3
+2,"Built ASP.NET Core Web APIs with C#, SQL Server, Azure, Docker and Git.","Senior ASP.NET Core and C# engineer using SQL Server, Azure and Docker.",3
+3,"Frontend engineer with React, JavaScript, TypeScript, CSS, HTML and REST API integration.","React TypeScript frontend developer required with JavaScript, HTML and CSS.",3
+4,"Data analyst using Python, pandas, SQL, Tableau and Power BI for reporting.","Python data analyst experienced in pandas, SQL, Tableau and Power BI.",3
+5,"Software developer familiar with Java, Spring Boot, PostgreSQL and Docker.","Java Spring Boot backend role requiring PostgreSQL, Docker and REST API skills.",2
+6,"Frontend developer working with Vue.js, JavaScript, CSS and REST APIs.","JavaScript frontend engineer with React, Vue.js, HTML and CSS.",2
+7,"Machine learning engineer using Python, scikit-learn, pandas and SQL.","Machine learning developer using Python, scikit-learn, NumPy and SQL.",2
+8,"Cloud engineer using AWS, Terraform, Docker, Kubernetes and Linux.","DevOps engineer using Kubernetes, Docker, Terraform, AWS and Azure.",2
+9,"Junior Java developer with Java and MySQL from university projects.","Senior Java architect with Spring Boot, Kubernetes, AWS and Oracle Database.",1
+10,"Graphic designer with Photoshop and Adobe Illustrator experience.","React and TypeScript frontend developer for a web application.",0
+11,"Accountant with payroll, taxation and financial reporting experience.","Python NLP engineer with spaCy, BERT and Sentence-BERT.",0
+12,"Registered nurse providing patient care in a hospital.","Senior C# ASP.NET Core developer with SQL Server and Azure.",0
+13,"Full-stack developer with Python, JavaScript, React, SQL and Docker.","Full-stack engineer with JavaScript, React, Python, SQL and Docker.",3
+14,"Backend developer using Node.js, Express.js, MongoDB and REST APIs.","Node.js backend developer with Express.js, MongoDB and REST APIs.",3
+15,"Mobile developer with Kotlin and Android application experience.","Swift iOS developer for an application built with Swift and UIKit.",1
+16,"DevOps specialist using Jenkins, GitHub Actions and Linux.","DevOps engineer with Jenkins, GitLab CI, Docker and Linux.",2
