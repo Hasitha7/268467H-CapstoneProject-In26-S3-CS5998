@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import router
 from app.config import Settings
@@ -12,6 +13,7 @@ from app.services.preprocessing import TextPreprocessor
 from app.services.semantic_service import SemanticService
 from app.services.skill_extraction_service import SkillExtractionService
 from app.services.skill_matching_service import SkillMatchingService
+from app.services.tfidf_baseline_service import TfIdfBaselineService
 from app.services.tfidf_service import TfIdfService
 
 logger = logging.getLogger(__name__)
@@ -21,6 +23,7 @@ logger = logging.getLogger(__name__)
 class NLPServices:
     semantic: SemanticService
     tfidf: TfIdfService
+    tfidf_baseline: TfIdfBaselineService
     skill_extractor: SkillExtractionService
     skill_matcher: SkillMatchingService
     matcher: MatchingService
@@ -36,6 +39,11 @@ def build_services(settings: Settings) -> NLPServices:
         preprocessor=preprocessor,
     )
     tfidf = TfIdfService(preprocessor)
+    tfidf_baseline = TfIdfBaselineService(
+        preprocessor,
+        vectorizer_path=settings.tfidf_baseline_vectorizer_path,
+        thresholds_path=settings.tfidf_baseline_thresholds_path,
+    )
     skill_extractor = SkillExtractionService()
     skill_matcher = SkillMatchingService(skill_extractor)
     matcher = MatchingService(
@@ -53,6 +61,7 @@ def build_services(settings: Settings) -> NLPServices:
     return NLPServices(
         semantic=semantic,
         tfidf=tfidf,
+        tfidf_baseline=tfidf_baseline,
         skill_extractor=skill_extractor,
         skill_matcher=skill_matcher,
         matcher=matcher,
@@ -85,6 +94,17 @@ def create_app(
                     "Failed to load semantic model %s; semantic endpoints will return 503.",
                     services.semantic.model_version,
                 )
+        if configured.tfidf_baseline_vectorizer_path:
+            try:
+                services.tfidf_baseline.load()
+                logger.info(
+                    "Loaded TF-IDF baseline %s.",
+                    services.tfidf_baseline.model_version,
+                )
+            except (OSError, ValueError, TypeError, ImportError, EOFError):
+                logger.exception(
+                    "Failed to load configured TF-IDF baseline artifacts."
+                )
         yield
 
     application = FastAPI(
@@ -93,6 +113,14 @@ def create_app(
         version="1.0.0",
         lifespan=lifespan,
     )
+    if configured.cors_origins:
+        application.add_middleware(
+            CORSMiddleware,
+            allow_origins=list(configured.cors_origins),
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "OPTIONS"],
+            allow_headers=["Content-Type"],
+        )
     application.state.services = services
     application.include_router(router)
     return application

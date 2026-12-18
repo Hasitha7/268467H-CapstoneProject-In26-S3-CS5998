@@ -1,0 +1,10 @@
+{
+  "model_version": "resume-matcher-tfidf-v1",
+  "thresholds": [
+    0.02664231562096746,
+    0.028284174436844504,
+    0.0403831573334083
+  ],
+  "threshold_source": "validation split",
+  "threshold_selection_metric": "macro-F1 with MAE tie-breaker"
+}

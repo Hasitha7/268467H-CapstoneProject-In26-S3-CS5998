@@ -1,6 +1,7 @@
 import math
 import os
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 
@@ -14,6 +15,17 @@ class Settings:
     )
     device: str = os.getenv("NLP_DEVICE", "cpu")
     model_cache_dir: str | None = os.getenv("NLP_MODEL_CACHE_DIR") or None
+    tfidf_baseline_vectorizer_path: str | None = (
+        os.getenv("NLP_TFIDF_BASELINE_VECTORIZER_PATH") or None
+    )
+    tfidf_baseline_thresholds_path: str | None = (
+        os.getenv("NLP_TFIDF_BASELINE_THRESHOLDS_PATH") or None
+    )
+    cors_origins: tuple[str, ...] = tuple(
+        origin.strip()
+        for origin in os.getenv("NLP_CORS_ORIGINS", "").split(",")
+        if origin.strip()
+    )
     load_model_at_startup: bool = os.getenv(
         "NLP_LOAD_MODEL", "true"
     ).strip().casefold() not in {"0", "false", "no"}
@@ -30,3 +42,23 @@ class Settings:
             raise ValueError("Scoring weights must be finite and non-negative.")
         if not math.isclose(sum(weights), 1.0, abs_tol=1e-9):
             raise ValueError("NLP scoring weights must sum to 1.")
+        if bool(self.tfidf_baseline_vectorizer_path) != bool(
+            self.tfidf_baseline_thresholds_path
+        ):
+            raise ValueError(
+                "Both TF-IDF baseline artifact paths must be configured together."
+            )
+        for origin in self.cors_origins:
+            parsed_origin = urlsplit(origin)
+            if (
+                parsed_origin.scheme not in {"http", "https"}
+                or not parsed_origin.netloc
+                or parsed_origin.path not in {"", "/"}
+                or parsed_origin.query
+                or parsed_origin.fragment
+                or parsed_origin.username
+                or parsed_origin.password
+            ):
+                raise ValueError(
+                    "NLP_CORS_ORIGINS must contain comma-separated origins without paths."
+                )

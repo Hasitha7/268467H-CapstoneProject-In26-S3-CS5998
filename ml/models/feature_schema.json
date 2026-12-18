@@ -1,0 +1,16 @@
+{
+  "feature_names": [
+    "tfidf_score",
+    "semantic_score",
+    "required_skill_coverage",
+    "overall_skill_coverage",
+    "job_skills_extracted"
+  ],
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "classifier": "StandardScaler + sklearn.linear_model.LogisticRegression",
+  "selected_hyperparameters": {
+    "classifier__C": 10.0,
+    "classifier__class_weight": "balanced"
+  },
+  "random_seed": 42
+}

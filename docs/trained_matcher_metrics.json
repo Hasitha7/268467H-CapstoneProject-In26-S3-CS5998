@@ -1,0 +1,289 @@
+{
+  "dataset": "combined labelled sources in data/processed/resume_job_pairs_all.csv",
+  "method": "Logistic regression on TF-IDF + Sentence-BERT + skill coverage",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "device": "cpu",
+  "random_seed": 42,
+  "feature_names": [
+    "tfidf_score",
+    "semantic_score",
+    "required_skill_coverage",
+    "overall_skill_coverage",
+    "job_skills_extracted"
+  ],
+  "selected_hyperparameters": {
+    "classifier__C": 10.0,
+    "classifier__class_weight": "balanced"
+  },
+  "training_cross_validation": {
+    "folds": 5,
+    "selection_metric": "macro_f1",
+    "best_mean_macro_f1": 0.2879311872221729
+  },
+  "train_rows": 5779,
+  "validation_rows": 1397,
+  "test_rows": 1311,
+  "limitation": "The combined sources have different label definitions. Potential Fit is mapped to label 2 provisionally, and the added source has no label-1 examples. Metrics are development results; an independent hand-labelled set is needed before claiming real-world performance.",
+  "validation": {
+    "accuracy": 0.3707945597709377,
+    "macro_precision": 0.3129595993059435,
+    "macro_recall": 0.35435776949388736,
+    "macro_f1": 0.27489729899635884,
+    "mean_absolute_error": 1.2261989978525412,
+    "confusion_matrix": [
+      [
+        342,
+        93,
+        83,
+        185
+      ],
+      [
+        2,
+        3,
+        2,
+        0
+      ],
+      [
+        108,
+        68,
+        56,
+        109
+      ],
+      [
+        81,
+        111,
+        37,
+        117
+      ]
+    ],
+    "label_support": {
+      "0": 703,
+      "1": 7,
+      "2": 341,
+      "3": 346
+    },
+    "per_class": {
+      "0": {
+        "precision": 0.6416510318949343,
+        "recall": 0.4864864864864865,
+        "f1": 0.5533980582524272,
+        "support": 703
+      },
+      "1": {
+        "precision": 0.01090909090909091,
+        "recall": 0.42857142857142855,
+        "f1": 0.02127659574468085,
+        "support": 7
+      },
+      "2": {
+        "precision": 0.3146067415730337,
+        "recall": 0.16422287390029325,
+        "f1": 0.21579961464354527,
+        "support": 341
+      },
+      "3": {
+        "precision": 0.2846715328467153,
+        "recall": 0.33815028901734107,
+        "f1": 0.309114927344782,
+        "support": 346
+      }
+    }
+  },
+  "test": {
+    "accuracy": 0.36155606407322655,
+    "macro_precision": 0.3223870411212233,
+    "macro_recall": 0.49324145815632214,
+    "macro_f1": 0.2735613124391675,
+    "mean_absolute_error": 1.189168573607933,
+    "confusion_matrix": [
+      [
+        311,
+        100,
+        67,
+        159
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        106,
+        115,
+        39,
+        88
+      ],
+      [
+        56,
+        119,
+        27,
+        120
+      ]
+    ],
+    "label_support": {
+      "0": 637,
+      "1": 4,
+      "2": 348,
+      "3": 322
+    },
+    "per_class": {
+      "0": {
+        "precision": 0.6575052854122622,
+        "recall": 0.48822605965463106,
+        "f1": 0.5603603603603604,
+        "support": 637
+      },
+      "1": {
+        "precision": 0.011834319526627219,
+        "recall": 1.0,
+        "f1": 0.023391812865497075,
+        "support": 4
+      },
+      "2": {
+        "precision": 0.2932330827067669,
+        "recall": 0.11206896551724138,
+        "f1": 0.16216216216216217,
+        "support": 348
+      },
+      "3": {
+        "precision": 0.32697547683923706,
+        "recall": 0.37267080745341613,
+        "f1": 0.3483309143686502,
+        "support": 322
+      }
+    }
+  },
+  "test_by_source": {
+    "resumeJD2_pairs": {
+      "accuracy": 0.3026315789473684,
+      "macro_precision": 0.5520252588462851,
+      "macro_recall": 0.4291729323308271,
+      "macro_f1": 0.26955756661639013,
+      "mean_absolute_error": 1.144736842105263,
+      "confusion_matrix": [
+        [
+          16,
+          3,
+          9,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          1,
+          16,
+          2,
+          0
+        ],
+        [
+          0,
+          24,
+          0,
+          1
+        ]
+      ],
+      "label_support": {
+        "0": 28,
+        "1": 4,
+        "2": 19,
+        "3": 25
+      },
+      "per_class": {
+        "0": {
+          "precision": 0.9411764705882353,
+          "recall": 0.5714285714285714,
+          "f1": 0.7111111111111111,
+          "support": 28
+        },
+        "1": {
+          "precision": 0.0851063829787234,
+          "recall": 1.0,
+          "f1": 0.1568627450980392,
+          "support": 4
+        },
+        "2": {
+          "precision": 0.18181818181818182,
+          "recall": 0.10526315789473684,
+          "f1": 0.13333333333333333,
+          "support": 19
+        },
+        "3": {
+          "precision": 1.0,
+          "recall": 0.04,
+          "f1": 0.07692307692307693,
+          "support": 25
+        }
+      }
+    },
+    "resume_job_description_fit_8000": {
+      "accuracy": 0.3651821862348178,
+      "macro_precision": 0.3188362812769629,
+      "macro_recall": 0.2493840158917195,
+      "macro_f1": 0.2692611979798514,
+      "mean_absolute_error": 1.1919028340080973,
+      "confusion_matrix": [
+        [
+          295,
+          97,
+          58,
+          159
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          105,
+          99,
+          37,
+          88
+        ],
+        [
+          56,
+          95,
+          27,
+          119
+        ]
+      ],
+      "label_support": {
+        "0": 609,
+        "1": 0,
+        "2": 329,
+        "3": 297
+      },
+      "per_class": {
+        "0": {
+          "precision": 0.6469298245614035,
+          "recall": 0.48440065681444994,
+          "f1": 0.5539906103286385,
+          "support": 609
+        },
+        "1": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "2": {
+          "precision": 0.30327868852459017,
+          "recall": 0.11246200607902736,
+          "f1": 0.164079822616408,
+          "support": 329
+        },
+        "3": {
+          "precision": 0.3251366120218579,
+          "recall": 0.4006734006734007,
+          "f1": 0.358974358974359,
+          "support": 297
+        }
+      }
+    }
+  }
+}

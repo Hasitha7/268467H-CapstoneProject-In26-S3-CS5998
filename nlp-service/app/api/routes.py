@@ -17,6 +17,7 @@ from app.schemas.responses import (
     HealthResponse,
     SemanticScoreResponse,
     SkillCoverageResponse,
+    TfIdfBaselineResponse,
     TfIdfScoreResponse,
 )
 
@@ -37,13 +38,15 @@ def _semantic_unavailable() -> HTTPException:
 
 @router.get("/health", response_model=HealthResponse)
 def health(request: Request) -> HealthResponse:
-    semantic = _services(request).semantic
+    services = _services(request)
+    semantic = services.semantic
     return HealthResponse(
         status="ok",
         service="resume-matcher-nlp",
         model_loaded=semantic.is_loaded,
         model_version=semantic.model_version,
         model_loading_status="loaded" if semantic.is_loaded else "unavailable",
+        tfidf_baseline_loaded=services.tfidf_baseline.is_loaded,
     )
 
 
@@ -82,6 +85,25 @@ def extract_skills(
 def tfidf_score(payload: SimilarityRequest, request: Request) -> TfIdfScoreResponse:
     score = _services(request).tfidf.score(payload.resume_text, payload.job_description)
     return TfIdfScoreResponse(score=score)
+
+
+@router.post("/nlp/tfidf-baseline", response_model=TfIdfBaselineResponse)
+def tfidf_baseline(
+    payload: SimilarityRequest, request: Request
+) -> TfIdfBaselineResponse:
+    baseline = _services(request).tfidf_baseline
+    if not baseline.is_loaded:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The trained TF-IDF baseline is unavailable. Check artifact configuration and service logs.",
+        )
+    score = baseline.score(payload.resume_text, payload.job_description)
+    return TfIdfBaselineResponse(
+        score=score,
+        predicted_label=baseline.predict_label(score),
+        thresholds=list(baseline.thresholds),
+        model_version=baseline.model_version,
+    )
 
 
 @router.post("/nlp/semantic-score", response_model=SemanticScoreResponse)

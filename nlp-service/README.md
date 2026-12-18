@@ -24,6 +24,23 @@ when the application starts. Its first download requires network access. Set
 fails, the service logs the error, remains available for health, TF-IDF, and
 skill routes, and responds with HTTP 503 on semantic-dependent routes.
 
+The corpus-fitted TF-IDF baseline is optional. Generate its artifacts by running
+`python notebooks/evaluate_baseline.py` from the repository root, then set
+`NLP_TFIDF_BASELINE_VECTORIZER_PATH` and
+`NLP_TFIDF_BASELINE_THRESHOLDS_PATH` to both generated files. For local
+PowerShell use from `nlp-service`:
+
+```powershell
+$env:NLP_TFIDF_BASELINE_VECTORIZER_PATH = "..\ml\models\tfidf_baseline_vectorizer.joblib"
+$env:NLP_TFIDF_BASELINE_THRESHOLDS_PATH = "..\ml\models\tfidf_baseline_thresholds.json"
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
+
+The existing `/nlp/tfidf-score` remains the pair-fitted lexical score for
+compatibility. `/nlp/tfidf-baseline` uses the saved training-corpus vectorizer
+and validation-selected class thresholds. It returns HTTP 503 if those
+artifacts are not configured or could not be loaded.
+
 `GET /health` reports whether the semantic model loaded and its configured
 version. The root-level `main.py` is kept as the Uvicorn import target used by
 the existing Docker Compose configuration; the application implementation is
@@ -36,6 +53,8 @@ in `app/main.py`.
   skill names and categories.
 - `POST /nlp/tfidf-score` and `POST /nlp/semantic-score` — body
   `{"resume_text":"...","job_description":"..."}`; return a score in `[0,1]`.
+- `POST /nlp/tfidf-baseline` — same body; returns a corpus-fitted TF-IDF score,
+  predicted ordinal label, validation-selected thresholds, and model version.
 - `POST /nlp/skill-coverage` — compares `resume_skills` against `job_skills`,
   each of which has a name and `Required` or `Preferred` importance.
 - `POST /nlp/analyze` — complete analysis; when lists are omitted or empty,
@@ -59,6 +78,11 @@ normalized score as `similarity`.
 TF-IDF uses lexical unigram/bigram cosine similarity. Semantic score is
 `(Sentence-BERT cosine + 1) / 2`; it is a normalized similarity score, **not a
 probability**. The legacy `cosineScore` remains the raw cosine for compatibility.
+The corpus-fitted TF-IDF baseline has its own vectorizer fitted on training data.
+Its score thresholds were selected on the validation split only; the held-out
+test split was not used for threshold selection. These thresholds are specific
+to the current development data and must be revalidated against independent
+hand-labelled pairs.
 
 The default final ranking score is:
 

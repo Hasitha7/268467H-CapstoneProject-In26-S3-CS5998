@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+from sklearn.feature_extraction.text import TfidfVectorizer
 
 from app.config import Settings
 from app.main import create_app
@@ -30,5 +31,12 @@ def api_client():
     )
     application = create_app(settings, load_model_at_startup=False)
     application.state.services.semantic.set_model(FakeEmbeddingModel())
+    baseline_vectorizer = TfidfVectorizer().fit(
+        ["same text python sql", "python backend", "different document"]
+    )
+    application.state.services.tfidf_baseline.set_model(
+        baseline_vectorizer,
+        (0.03, 0.04, 0.05),
+    )
     with TestClient(application) as client:
         yield client

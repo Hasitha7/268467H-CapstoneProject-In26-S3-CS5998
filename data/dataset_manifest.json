@@ -1,0 +1,100 @@
+{
+  "source": "data\\raw\\resumeJD2_pairs.csv",
+  "source_sha256": "917285aba7db95c732890a44011015282dda76096bb43b711888a37de33602c8",
+  "project_dataset": "data\\resume_job_pairs.csv",
+  "combined_dataset": "data\\processed\\resume_job_pairs_all.csv",
+  "random_seed": 42,
+  "split": {
+    "train": 5779,
+    "validation": 1397,
+    "test": 1311
+  },
+  "source_row_count": 500,
+  "duplicate_normalized_pair_count": 0,
+  "final_synthetic_pair_count": 500,
+  "additional_dataset": {
+    "path": "data\\raw\\resume_job_description_fit_8000.csv",
+    "sha256": "332c8e0c3ffa481034723408f4f4da742ef23b55d5abe3236df7cb89b1b457c4",
+    "source_row_count": 8000,
+    "mapped_label_counts_before_deduplication": {
+      "0": 4000,
+      "2": 2000,
+      "3": 2000
+    },
+    "conflicting_duplicate_pair_count_excluded": 6,
+    "same_label_duplicate_rows_removed": 1,
+    "usable_pair_count": 7987,
+    "label_mapping": {
+      "No Fit": 0,
+      "Potential Fit": 2,
+      "Good Fit": 3
+    }
+  },
+  "combined_pair_count": 8487,
+  "combined_conflicting_duplicate_pairs_excluded": 0,
+  "combined_same_label_duplicate_rows_removed": 0,
+  "combined_label_distribution": {
+    "0": 4183,
+    "1": 42,
+    "2": 2108,
+    "3": 2154
+  },
+  "split_strategy": {
+    "strategy": "StratifiedGroupKFold by exact normalized resume text",
+    "folds": 20,
+    "test_folds": [
+      0,
+      1,
+      2
+    ],
+    "validation_folds": [
+      3,
+      4,
+      5
+    ],
+    "train_folds": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "same_resume_cross_split_overlap": 0,
+    "job_description_overlap_note": "Job descriptions may occur across splits; this split measures generalization to unseen resumes, not unseen job descriptions."
+  },
+  "label_mapping": {
+    "0": "no match",
+    "1": "partial match - lower range",
+    "2": "partial match - upper range",
+    "3": "match"
+  },
+  "partial_match_boundary": "match_score < 0.50 -> 1; match_score >= 0.50 -> 2",
+  "label_distribution": {
+    "0": 190,
+    "1": 42,
+    "2": 110,
+    "3": 158
+  },
+  "preprocessing": {
+    "unicode_form": "NFKC",
+    "whitespace": "collapsed",
+    "technical_punctuation": "preserved",
+    "model_max_text_length": 200000
+  },
+  "hand_labelled": {
+    "path": "data\\hand_labelled_pairs.csv",
+    "status": "missing",
+    "row_count": 0,
+    "overlap_count": 0
+  },
+  "limitation": "The datasets use different label sources. Potential Fit is provisionally mapped to label 2; verify the source label rubric. The additional dataset does not supply label 1. Independent hand-labelled data is still needed for final evaluation."
+}

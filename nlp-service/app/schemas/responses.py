@@ -20,11 +20,20 @@ class HealthResponse(ResponseModel):
     model_loaded: bool
     model_version: str
     model_loading_status: str
+    tfidf_baseline_loaded: bool
 
 
 class TfIdfScoreResponse(ResponseModel):
     score: float = Field(ge=0, le=1)
     metric: str = "tfidf_cosine_similarity"
+
+
+class TfIdfBaselineResponse(ResponseModel):
+    score: float = Field(ge=0, le=1)
+    predicted_label: int = Field(ge=0, le=3)
+    thresholds: list[float]
+    metric: str = "corpus_fitted_tfidf_cosine_similarity"
+    model_version: str
 
 
 class SemanticScoreResponse(ResponseModel):

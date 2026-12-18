@@ -9,6 +9,7 @@ def test_health_and_skill_extraction_endpoints(api_client):
     assert health.status_code == 200
     assert health.json()["model_loaded"] is True
     assert health.json()["model_loading_status"] == "loaded"
+    assert health.json()["tfidf_baseline_loaded"] is True
 
     response = api_client.post(
         "/nlp/extract-skills",
@@ -26,6 +27,7 @@ def test_similarity_coverage_and_analysis_endpoints(api_client):
         "job_description": "same text Python SQL",
     }
     tfidf = api_client.post("/nlp/tfidf-score", json=body)
+    baseline = api_client.post("/nlp/tfidf-baseline", json=body)
     semantic = api_client.post("/nlp/semantic-score", json=body)
     analysis = api_client.post("/nlp/analyze", json=body)
     coverage = api_client.post(
@@ -40,8 +42,17 @@ def test_similarity_coverage_and_analysis_endpoints(api_client):
         },
     )
 
-    assert tfidf.status_code == semantic.status_code == analysis.status_code == 200
+    assert (
+        tfidf.status_code
+        == baseline.status_code
+        == semantic.status_code
+        == analysis.status_code
+        == 200
+    )
     assert 0 <= tfidf.json()["score"] <= 1
+    assert baseline.json()["score"] == 1
+    assert baseline.json()["predicted_label"] == 3
+    assert baseline.json()["thresholds"] == [0.03, 0.04, 0.05]
     assert semantic.json()["score"] == 1
     assert analysis.json()["final_score"] == 1
     assert analysis.json()["missing_required_skills"] == []
@@ -117,3 +128,46 @@ def test_semantic_endpoints_return_503_when_model_is_unavailable():
             json={"resume_text": "python", "job_description": "python"},
         )
     assert response.status_code == 503
+
+
+def test_tfidf_baseline_endpoint_returns_503_when_artifact_is_unavailable():
+    settings = Settings(
+        load_model_at_startup=False,
+        max_text_length=200_000,
+        tfidf_weight=0,
+        semantic_weight=0.5,
+        skill_weight=0.5,
+    )
+    application = create_app(settings, load_model_at_startup=False)
+    with TestClient(application) as client:
+        response = client.post(
+            "/nlp/tfidf-baseline",
+            json={"resume_text": "python", "job_description": "python"},
+        )
+    assert response.status_code == 503
+
+
+def test_cors_allows_configured_frontend_origin():
+    settings = Settings(
+        load_model_at_startup=False,
+        max_text_length=200_000,
+        tfidf_weight=0,
+        semantic_weight=0.5,
+        skill_weight=0.5,
+        cors_origins=("https://resume-match.example",),
+    )
+    application = create_app(settings, load_model_at_startup=False)
+    with TestClient(application) as client:
+        response = client.options(
+            "/nlp/analyze",
+            headers={
+                "Origin": "https://resume-match.example",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+    assert response.status_code == 200
+    assert (
+        response.headers["access-control-allow-origin"]
+        == "https://resume-match.example"
+    )
