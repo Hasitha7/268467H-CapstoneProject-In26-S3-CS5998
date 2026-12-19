@@ -304,6 +304,17 @@ def _render_styles() -> None:
           padding-top: 0.9rem;
           padding-bottom: 0.65rem;
         }
+        @media (min-width: 701px) {
+          [data-testid="stColumn"]:has(.st-key-upload_actions),
+          [data-testid="stColumn"]:has(.analysis-card-header) {
+            min-height: 330px;
+          }
+          [data-testid="stColumn"]:has(.skill-status),
+          [data-testid="stColumn"]:has(.suggestion-list),
+          [data-testid="stColumn"]:has(.empty-panel) {
+            min-height: 184px;
+          }
+        }
         [data-testid="stMain"] .block-container [data-testid="stVerticalBlock"] {
           gap: 0.55rem;
         }
@@ -346,8 +357,7 @@ def _render_styles() -> None:
         [data-testid="stColumn"]:has(.st-key-upload_actions) > [data-testid="stVerticalBlock"] {
           height: 100%;
         }
-        [data-testid="stColumn"]:has(.st-key-upload_actions) [data-testid="stElementContainer"]:has(.st-key-upload_actions),
-        [data-testid="stColumn"]:has(.st-key-upload_actions) [data-testid="stElementContainer"].st-key-upload_actions {
+        [data-testid="stColumn"]:has(.st-key-upload_actions) [data-testid="stLayoutWrapper"]:has(.st-key-upload_actions) {
           margin-top: auto;
         }
         .sidebar-footer {
@@ -407,14 +417,24 @@ def _render_styles() -> None:
         }
         .upload-heading {
           display: flex;
-          min-height: 38px;
+          min-height: 44px;
           align-items: center;
           gap: 0.5rem;
           margin: 0;
         }
         .upload-heading-icon { color: var(--green); font-size: 1.15rem; }
         .upload-heading h3 { margin: 0; color: var(--ink); font-size: 0.82rem; }
-        .upload-heading p { margin: 0.08rem 0 0; color: var(--muted); font-size: 0.64rem; }
+        .upload-heading p {
+          margin: 0.08rem 0 0;
+          color: var(--muted);
+          font-size: 0.64rem;
+          line-height: 1.25;
+        }
+        [data-testid="stElementContainer"]:has(.upload-heading) [data-testid="stMarkdownContainer"],
+        [data-testid="stElementContainer"]:has(.section-heading) [data-testid="stMarkdownContainer"],
+        [data-testid="stElementContainer"]:has(.panel-heading) [data-testid="stMarkdownContainer"] {
+          margin-bottom: 0 !important;
+        }
         [data-testid="stFileUploader"] section {
           height: 130px !important;
           min-height: 130px !important;
@@ -433,7 +453,9 @@ def _render_styles() -> None:
           margin: 0 !important;
           color: var(--muted);
           font-size: 0.65rem;
+          line-height: 1.3;
         }
+        [data-testid="stElementContainer"]:has(.form-hint) { min-height: 26px; }
         .analysis-card-header {
           display: flex;
           align-items: center;
@@ -540,12 +562,13 @@ def _render_styles() -> None:
           line-height: 1.4;
         }
         .section-heading {
-          display: flex;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto auto;
           align-items: center;
-          justify-content: space-between;
           gap: 0.7rem;
           margin: 0 0 0.7rem;
         }
+        .section-heading .panel-heading { min-width: 0; margin-bottom: 0; }
         .section-heading h3 { margin: 0; color: var(--ink); font-size: 1rem; }
         .section-heading p { margin: 0.16rem 0 0; color: var(--muted); font-size: 0.7rem; }
         .section-meta { color: #52677b; font-size: 0.68rem; white-space: nowrap; }
@@ -651,11 +674,10 @@ def _render_styles() -> None:
           .block-container { padding-top: 0.45rem; padding-bottom: 0.35rem; }
           [data-testid="stMain"] .block-container [data-testid="stVerticalBlock"] { gap: 0.35rem; }
           [data-testid="stColumn"]:has(.st-key-upload_actions) > [data-testid="stVerticalBlock"] {
-            height: auto !important;
+            height: 100% !important;
           }
-          [data-testid="stColumn"]:has(.st-key-upload_actions) [data-testid="stElementContainer"]:has(.st-key-upload_actions),
-          [data-testid="stColumn"]:has(.st-key-upload_actions) [data-testid="stElementContainer"].st-key-upload_actions {
-            margin-top: 0 !important;
+          [data-testid="stColumn"]:has(.st-key-upload_actions) [data-testid="stLayoutWrapper"]:has(.st-key-upload_actions) {
+            margin-top: auto !important;
           }
           .page-heading { margin-bottom: 0.1rem; }
           .page-heading h1 { font-size: 1.45rem; }
@@ -690,7 +712,29 @@ def _render_styles() -> None:
             font-size: 0.62rem;
             transform: translateY(-50%);
           }
-          [data-testid="stElementContainer"]:has(.form-hint) { min-height: 26px; }
+          [data-testid="stFileUploaderDropzone"] + div { padding-top: 0.25rem !important; }
+          [data-testid="stFileUploaderFile"] { margin-bottom: 0 !important; }
+          [data-testid="stFileUploaderFile"] > div:first-child {
+            width: 28px;
+            height: 28px;
+            padding: 2px !important;
+          }
+          [data-testid="stFileUploaderFile"] > div:first-child svg {
+            width: 22px;
+            height: 22px;
+          }
+          [data-testid="stFileUploaderFileData"] { padding-left: 0.45rem !important; }
+          [data-testid="stFileUploaderFileName"] {
+            margin-bottom: 0 !important;
+            font-size: 0.64rem;
+            line-height: 1.15;
+          }
+          [data-testid="stFileUploaderFile"] small {
+            font-size: 0.58rem;
+            line-height: 1.1;
+          }
+          [data-testid="stFileUploaderDeleteBtn"],
+          [data-testid="stFileUploaderDeleteBtn"] button { height: 28px !important; }
           .form-hint { margin-bottom: 0.2rem !important; }
           .compatibility-hero { min-height: 82px; margin-bottom: 0.35rem; }
           .compatibility-ring { width: 78px; height: 78px; flex-basis: 78px; }
@@ -702,6 +746,7 @@ def _render_styles() -> None:
           .metric-caption { margin-top: 0.15rem; }
           .disclaimer { padding: 0.4rem 0.5rem; font-size: 0.58rem; }
           .section-heading { margin-bottom: 0.35rem; }
+          .empty-panel { padding: 0.55rem 0.45rem; font-size: 0.66rem; line-height: 1.35; }
           .skill-group { min-height: 58px; padding: 0.38rem; }
           .skill-group h4 { margin-bottom: 0.25rem; font-size: 0.62rem; }
           .skill-chip { padding: 0.18rem 0.3rem; font-size: 0.56rem; }
