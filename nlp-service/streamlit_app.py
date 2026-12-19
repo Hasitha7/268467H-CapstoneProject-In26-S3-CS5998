@@ -160,13 +160,11 @@ def _load_upload(
     upload_key: str,
     text_key: str,
     error_key: str,
-    filename_key: str,
     max_length: int,
 ) -> None:
     uploaded_file = st.session_state.get(upload_key)
     if uploaded_file is None:
         st.session_state[text_key] = ""
-        st.session_state[filename_key] = None
         st.session_state[error_key] = None
         return
     try:
@@ -177,11 +175,9 @@ def _load_upload(
         )
     except ValueError as exc:
         st.session_state[text_key] = ""
-        st.session_state[filename_key] = None
         st.session_state[error_key] = str(exc)
         return
     st.session_state[text_key] = text
-    st.session_state[filename_key] = uploaded_file.name
     st.session_state[error_key] = None
 
 
@@ -305,19 +301,19 @@ def _render_styles() -> None:
         }
         .block-container {
           max-width: 1650px;
-          padding-top: 1.4rem;
-          padding-bottom: 2rem;
+          padding-top: 0.9rem;
+          padding-bottom: 0.65rem;
         }
-        .sidebar-brand { margin: 0.2rem 0 1.65rem; color: white; }
+        [data-testid="stMain"] .block-container [data-testid="stVerticalBlock"] {
+          gap: 0.55rem;
+        }
+        .sidebar-brand { margin: 0.2rem 0 1.15rem; color: white; }
         .sidebar-logo {
-          position: relative;
           width: 48px;
           height: 48px;
           margin: 0 0 0.65rem;
-          color: #eafff8;
-          font-size: 2.45rem;
-          line-height: 1;
         }
+        .sidebar-logo svg { display: block; width: 100%; height: 100%; }
         .sidebar-brand h2 {
           margin: 0;
           color: #ffffff;
@@ -355,26 +351,26 @@ def _render_styles() -> None:
           margin-top: auto;
         }
         .sidebar-footer {
-          margin-top: 4rem;
-          padding-top: 1.25rem;
+          margin-top: 2rem;
+          padding-top: 0.9rem;
           border-top: 1px solid rgba(255,255,255,0.16);
           color: rgba(235, 250, 245, 0.75);
           font-size: 0.7rem;
           text-align: center;
         }
-        .page-heading { margin: 0 0 0.55rem; }
+        .page-heading { margin: 0 0 0.3rem; }
         .page-heading h1 {
           margin: 0;
           color: var(--ink);
-          font-size: clamp(1.5rem, 2.3vw, 2rem);
+          font-size: clamp(1.4rem, 2.1vw, 1.85rem);
           font-weight: 800;
           letter-spacing: -0.04em;
-          line-height: 1.12;
+          line-height: 1.05;
         }
         .page-heading p {
-          margin: 0.18rem 0 0.35rem;
+          margin: 0.1rem 0 0.25rem;
           color: var(--muted);
-          font-size: 0.82rem;
+          font-size: 0.75rem;
         }
         .heading-accent {
           width: 50px;
@@ -420,9 +416,9 @@ def _render_styles() -> None:
         .upload-heading h3 { margin: 0; color: var(--ink); font-size: 0.82rem; }
         .upload-heading p { margin: 0.08rem 0 0; color: var(--muted); font-size: 0.64rem; }
         [data-testid="stFileUploader"] section {
-          height: 122px !important;
-          min-height: 122px !important;
-          padding: 0.35rem 0.5rem;
+          height: 130px !important;
+          min-height: 130px !important;
+          padding: 0.25rem 0.4rem;
           border: 1px dashed #a8d7ca;
           border-radius: 11px;
           background: linear-gradient(145deg, #f8fcfb, #eff9f6);
@@ -432,61 +428,6 @@ def _render_styles() -> None:
           border-radius: 8px;
           color: #17473d;
           background: #ffffff;
-        }
-        .upload-file-list {
-          margin: 0.75rem 0 0;
-          overflow: hidden;
-          border: 1px solid var(--line);
-          border-radius: 10px;
-          background: #ffffff;
-        }
-        .upload-list-title {
-          display: flex;
-          gap: 0.45rem;
-          align-items: center;
-          padding: 0.55rem 0.7rem;
-          border-bottom: 1px solid var(--line);
-          color: var(--ink);
-          font-size: 0.76rem;
-          font-weight: 700;
-        }
-        .uploaded-file {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.6rem;
-          padding: 0.55rem 0.7rem;
-          color: #263d52;
-          font-size: 0.72rem;
-        }
-        .uploaded-file + .uploaded-file { border-top: 1px solid #edf2f5; }
-        .uploaded-name {
-          display: flex;
-          min-width: 0;
-          align-items: center;
-          gap: 0.5rem;
-          overflow-wrap: anywhere;
-        }
-        .file-type {
-          flex: 0 0 auto;
-          padding: 0.14rem 0.3rem;
-          border-radius: 4px;
-          color: #ffffff;
-          background: #07936d;
-          font-size: 0.58rem;
-          font-weight: 800;
-        }
-        .uploaded-status {
-          flex: 0 0 auto;
-          color: #07875f;
-          font-size: 0.68rem;
-          font-weight: 700;
-        }
-        .empty-file-list {
-          margin: 0;
-          padding: 0.6rem 0.7rem;
-          color: #8797a6;
-          font-size: 0.72rem;
         }
         .form-hint {
           margin: 0 !important;
@@ -523,7 +464,7 @@ def _render_styles() -> None:
         .match-strong { color: #087451; background: #d9f4e9; }
         .compatibility-hero {
           display: flex;
-          min-height: 122px;
+          min-height: 100px;
           align-items: center;
           gap: 1rem;
           margin: 0.1rem 0 0.8rem;
@@ -534,9 +475,9 @@ def _render_styles() -> None:
         .compatibility-ring {
           position: relative;
           display: grid;
-          width: 112px;
-          height: 112px;
-          flex: 0 0 112px;
+          width: 96px;
+          height: 96px;
+          flex: 0 0 96px;
           place-items: center;
         }
         .compatibility-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -547,7 +488,7 @@ def _render_styles() -> None:
           stroke-linecap: round;
           transition: stroke-dashoffset 0.7s ease;
         }
-        .compatibility-value { color: var(--ink); font-size: 1.85rem; font-weight: 800; }
+        .compatibility-value { color: var(--ink); font-size: 1.65rem; font-weight: 800; }
         .compatibility-value span { font-size: 0.95rem; }
         .compatibility-copy {
           padding-left: 1rem;
@@ -556,9 +497,9 @@ def _render_styles() -> None:
         .compatibility-copy h3 { margin: 0; color: var(--ink); font-size: 1.15rem; }
         .compatibility-copy p { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.76rem; }
         .metric-card {
-          min-height: 98px;
-          margin-bottom: 0.55rem;
-          padding: 0.65rem 0.72rem;
+          min-height: 82px;
+          margin-bottom: 0.35rem;
+          padding: 0.52rem 0.62rem;
           border: 1px solid var(--line);
           border-radius: 11px;
           background: linear-gradient(145deg, #ffffff, #f8fbfd);
@@ -588,7 +529,7 @@ def _render_styles() -> None:
           border-radius: inherit;
           background: linear-gradient(90deg, #13aa7b, #057452);
         }
-        .metric-caption { margin: 0.32rem 0 0; color: #53677b; font-size: 0.63rem; line-height: 1.35; }
+        .metric-caption { margin: 0.22rem 0 0; color: #53677b; font-size: 0.6rem; line-height: 1.3; }
         .disclaimer {
           margin: 0.15rem 0 0;
           padding: 0.58rem 0.68rem;
@@ -618,9 +559,9 @@ def _render_styles() -> None:
         .skill-status.attention { color: #99560b; background: #fff1d2; }
         .skill-status.on-track { color: #087451; background: #d9f4e9; }
         .skill-group {
-          min-height: 105px;
-          margin-bottom: 0.4rem;
-          padding: 0.65rem;
+          min-height: 78px;
+          margin-bottom: 0.25rem;
+          padding: 0.5rem;
           border: 1px solid #e4edf1;
           border-radius: 10px;
           background: #f8fbfd;
@@ -655,12 +596,12 @@ def _render_styles() -> None:
         .suggestion-list { margin: 0; padding: 0; list-style: none; }
         .suggestion-list li {
           display: flex;
-          gap: 0.5rem;
+          gap: 0.4rem;
           align-items: flex-start;
-          margin: 0.55rem 0;
+          margin: 0.35rem 0;
           color: #263d52;
-          font-size: 0.73rem;
-          line-height: 1.4;
+          font-size: 0.68rem;
+          line-height: 1.3;
         }
         .suggestion-check { color: #07875f; font-weight: 800; }
         .empty-panel {
@@ -705,6 +646,73 @@ def _render_styles() -> None:
           .compatibility-ring { width: 92px; height: 92px; flex-basis: 92px; }
           .compatibility-value { font-size: 1.5rem; }
           .analysis-card-header { font-size: 0.9rem; }
+        }
+        @media (min-width: 701px) and (max-height: 760px) {
+          .block-container { padding-top: 0.45rem; padding-bottom: 0.35rem; }
+          [data-testid="stMain"] .block-container [data-testid="stVerticalBlock"] { gap: 0.35rem; }
+          [data-testid="stColumn"]:has(.st-key-upload_actions) > [data-testid="stVerticalBlock"] {
+            height: auto !important;
+          }
+          [data-testid="stColumn"]:has(.st-key-upload_actions) [data-testid="stElementContainer"]:has(.st-key-upload_actions),
+          [data-testid="stColumn"]:has(.st-key-upload_actions) [data-testid="stElementContainer"].st-key-upload_actions {
+            margin-top: 0 !important;
+          }
+          .page-heading { margin-bottom: 0.1rem; }
+          .page-heading h1 { font-size: 1.45rem; }
+          .page-heading p { margin: 0.05rem 0 0.15rem; font-size: 0.68rem; }
+          .heading-accent { height: 2px; }
+          [data-testid="stFileUploader"] section[data-testid="stFileUploaderDropzone"] {
+            position: relative;
+            height: 56px !important;
+            min-height: 56px !important;
+            padding: 0.2rem 0.35rem;
+          }
+          [data-testid="stFileUploaderDropzoneInstructions"] {
+            height: auto !important;
+            min-height: 0 !important;
+            padding-right: 5.4rem;
+          }
+          [data-testid="stFileUploaderDropzoneInstructions"] > div {
+            align-items: flex-start;
+          }
+          [data-testid="stFileUploaderDropzoneInstructions"] > div > span:first-child {
+            font-size: 0.62rem;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+          }
+          [data-testid="stFileUploaderDropzoneInstructions"] > div > span:nth-child(2) { display: none; }
+          [data-testid="stFileUploaderDropzone"] button {
+            position: absolute;
+            top: 50%;
+            right: 0.35rem;
+            min-height: 1.8rem;
+            padding: 0.3rem 0.45rem;
+            font-size: 0.62rem;
+            transform: translateY(-50%);
+          }
+          [data-testid="stElementContainer"]:has(.form-hint) { min-height: 26px; }
+          .form-hint { margin-bottom: 0.2rem !important; }
+          .compatibility-hero { min-height: 82px; margin-bottom: 0.35rem; }
+          .compatibility-ring { width: 78px; height: 78px; flex-basis: 78px; }
+          .compatibility-value { font-size: 1.35rem; }
+          .compatibility-copy h3 { font-size: 0.95rem; }
+          .metric-card { min-height: 68px; padding: 0.4rem 0.5rem; }
+          .metric-value { font-size: 0.95rem; }
+          .metric-track { margin-top: 0.25rem; }
+          .metric-caption { margin-top: 0.15rem; }
+          .disclaimer { padding: 0.4rem 0.5rem; font-size: 0.58rem; }
+          .section-heading { margin-bottom: 0.35rem; }
+          .skill-group { min-height: 58px; padding: 0.38rem; }
+          .skill-group h4 { margin-bottom: 0.25rem; font-size: 0.62rem; }
+          .skill-chip { padding: 0.18rem 0.3rem; font-size: 0.56rem; }
+          .skill-note { margin-top: 0.15rem; padding: 0.35rem 0.45rem; font-size: 0.55rem; }
+          .panel-heading { gap: 0.4rem; margin-bottom: 0.4rem; }
+          .panel-icon { width: 28px; height: 28px; font-size: 0.82rem; }
+          .panel-heading h2 { font-size: 0.87rem; }
+          .panel-heading p { font-size: 0.58rem; }
+          .suggestion-list li { margin: 0.2rem 0; font-size: 0.59rem; }
+          [data-testid="stBaseButton-primary"] { min-height: 2.3rem; }
+          .sidebar-footer { margin-top: 1.25rem; padding-top: 0.6rem; }
         }
         </style>
         """,
@@ -767,7 +775,7 @@ def _render_analysis_panel() -> None:
         st.markdown(
             f"""
             <div class="analysis-card-header">
-              <span class="analysis-header-title"><span>▥</span>Analysis Results</span>
+              <span class="analysis-header-title"><span>📊</span>Analysis Results</span>
               {status}
             </div>
             """,
@@ -782,7 +790,7 @@ def _render_analysis_panel() -> None:
             st.markdown(
                 """
                 <div class="empty-analysis">
-                  <div class="empty-analysis-icon">◉</div>
+                  <div class="empty-analysis-icon">📊</div>
                   <h3>Your analysis will appear here</h3>
                   <p>Upload a resume and job description, then choose Analyze Compatibility.</p>
                 </div>
@@ -834,7 +842,7 @@ def _render_analysis_panel() -> None:
                     "Job skills found",
                     analysis["skill_coverage_score"],
                     "Share of detected job skills also in the resume.",
-                    "▣",
+                    "💼",
                 ),
                 (
                     "Meaning match",
@@ -846,13 +854,13 @@ def _render_analysis_panel() -> None:
                     "Keyword overlap",
                     keyword_score,
                     keyword_caption,
-                    "⌕",
+                    "🔑",
                 ),
                 (
                     "Skill coverage",
                     analysis["required_skill_coverage_score"],
                     "Required skills identified.",
-                    "✣",
+                    "🧩",
                 ),
             ]
             metric_columns = st.columns(2, gap="small")
@@ -872,7 +880,7 @@ def _render_analysis_panel() -> None:
                 "Keyword overlap",
                 baseline["score"],
                 "Corpus-based keyword overlap. Full compatibility is unavailable.",
-                "⌕",
+                "🔑",
             )
         else:
             st.info("No scoring result is available for these documents.")
@@ -888,7 +896,7 @@ def _render_skill_gap_panel(analysis: dict[str, Any] | None) -> None:
             f"""
             <div class="section-heading">
               <div class="panel-heading">
-                <span class="panel-icon">✣</span>
+                <span class="panel-icon">🧩</span>
                 <div><h2>Skill Gap Analysis</h2><p>Matched skills and possible gaps</p></div>
               </div>
               <span class="section-meta">{len(matched)} matched · {len(missing_required)} missing</span>
@@ -988,7 +996,7 @@ def _render_suggestion_panel(result: dict[str, Any] | None) -> None:
         st.markdown(
             """
             <div class="panel-heading">
-              <span class="panel-icon">✦</span>
+              <span class="panel-icon">✨</span>
               <div><h2>AI Improvement Suggestions</h2><p>Practical ideas based on this analysis</p></div>
             </div>
             """,
@@ -1106,7 +1114,14 @@ def _render_sidebar() -> str:
         st.markdown(
             """
             <div class="sidebar-brand">
-              <div class="sidebar-logo">▤</div>
+              <div class="sidebar-logo">
+                <svg viewBox="0 0 52 52" role="img" aria-label="ResumeMatch logo">
+                  <path d="M11 5h22l9 9v32H11z" fill="none" stroke="#E8FFF7" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M33 5v10h9M17 22h15M17 28h12" fill="none" stroke="#E8FFF7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="33" cy="34" r="8" fill="#003C36" stroke="#37D4A0" stroke-width="3"/>
+                  <path d="m39 40 5 5" fill="none" stroke="#37D4A0" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
               <h2>Resume<span>Match</span></h2>
               <p>Smarter Hiring.<br>Better Matching.</p>
             </div>
@@ -1114,11 +1129,12 @@ def _render_sidebar() -> str:
             unsafe_allow_html=True,
         )
         active_page = st.session_state.get("active_page", "Home")
-        pages = [("Home", "⌂"), ("How It Works", "?"), ("About", "ⓘ")]
+        pages = [("Home", "home"), ("How It Works", "help"), ("About", "info")]
         for page, icon in pages:
             st.button(
-                f"{icon}   {page}",
+                page,
                 key=f"navigate_{page.lower().replace(' ', '_')}",
+                icon=f":material/{icon}:",
                 type="primary" if active_page == page else "secondary",
                 on_click=_set_active_page,
                 args=(page,),
@@ -1127,7 +1143,11 @@ def _render_sidebar() -> str:
         st.markdown(
             """
             <div class="sidebar-footer">
-              <div style="font-size:1.55rem;color:#34d5a1">✳</div>
+              <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+                <rect x="7" y="7" width="26" height="26" rx="7" fill="none" stroke="#34D5A1" stroke-width="1.8"/>
+                <path d="M3 14h4m-4 6h4m-4 6h4m26-12h4m-4 6h4m-4 6h4M14 3v4m6-4v4m6-4v4m-12 26v4m6-4v4m6-4v4" stroke="#34D5A1" stroke-width="1.6" stroke-linecap="round"/>
+                <text x="20" y="24" fill="#C9FFF0" font-size="9" font-family="sans-serif" font-weight="700" text-anchor="middle">AI</text>
+              </svg>
               <strong>Powered by AI</strong><br>
               Analyze. Compare. Improve.
             </div>
@@ -1135,41 +1155,6 @@ def _render_sidebar() -> str:
             unsafe_allow_html=True,
         )
     return st.session_state.get("active_page", "Home")
-
-
-def _render_uploaded_files(
-    resume_filename: str | None,
-    job_filename: str | None,
-) -> None:
-    files = [
-        ("Resume", resume_filename),
-        ("Job Description", job_filename),
-    ]
-    rows = []
-    for label, filename in files:
-        if filename:
-            extension = Path(filename).suffix.lstrip(".").upper()
-            rows.append(
-                f"""
-                <div class="uploaded-file">
-                  <span class="uploaded-name">
-                    <span class="file-type">{html.escape(extension)}</span>
-                    <span>{html.escape(filename)}</span>
-                  </span>
-                  <span class="uploaded-status">✓ Uploaded</span>
-                </div>
-                """
-            )
-    content = "".join(rows) or '<p class="empty-file-list">No files uploaded yet.</p>'
-    st.markdown(
-        f"""
-        <div class="upload-file-list">
-          <div class="upload-list-title">▤ Uploaded Files</div>
-          {content}
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
 
 
 def _render_home(max_length: int) -> None:
@@ -1184,12 +1169,9 @@ def _render_home(max_length: int) -> None:
     job_upload_key = f"job_upload_{revision}"
     resume_error_key = f"resume_upload_error_{revision}"
     job_error_key = f"job_upload_error_{revision}"
-    resume_filename_key = f"resume_filename_{revision}"
-    job_filename_key = f"job_filename_{revision}"
-
     upload_column, analysis_column = st.columns(
         [1, 1.04],
-        gap="medium",
+        gap="small",
         border=True,
     )
     with upload_column, st.container(border=False):
@@ -1198,7 +1180,7 @@ def _render_home(max_length: int) -> None:
             st.markdown(
                 """
                 <div class="upload-heading">
-                  <span class="upload-heading-icon">▤</span>
+                  <span class="upload-heading-icon">📄</span>
                   <div><h3>Your Resume</h3><p>Upload PDF or TXT</p></div>
                 </div>
                 """,
@@ -1213,7 +1195,6 @@ def _render_home(max_length: int) -> None:
                     resume_upload_key,
                     resume_key,
                     resume_error_key,
-                    resume_filename_key,
                     max_length,
                 ),
                 label_visibility="collapsed",
@@ -1224,7 +1205,7 @@ def _render_home(max_length: int) -> None:
             st.markdown(
                 """
                 <div class="upload-heading">
-                  <span class="upload-heading-icon">▣</span>
+                  <span class="upload-heading-icon">💼</span>
                   <div><h3>Job Description</h3><p>Upload job requirements</p></div>
                 </div>
                 """,
@@ -1239,7 +1220,6 @@ def _render_home(max_length: int) -> None:
                     job_upload_key,
                     job_key,
                     job_error_key,
-                    job_filename_key,
                     max_length,
                 ),
                 label_visibility="collapsed",
@@ -1247,12 +1227,8 @@ def _render_home(max_length: int) -> None:
             if st.session_state.get(job_error_key):
                 st.error(st.session_state[job_error_key])
 
-        _render_uploaded_files(
-            st.session_state.get(resume_filename_key),
-            st.session_state.get(job_filename_key),
-        )
         st.markdown(
-            f'<p class="form-hint">PDFs need selectable text · Up to {max_length:,} extracted characters each</p>',
+            f'<p class="form-hint">Text-based PDFs · Max {max_length:,} characters</p>',
             unsafe_allow_html=True,
         )
         with st.container(key="upload_actions"):
@@ -1276,7 +1252,7 @@ def _render_home(max_length: int) -> None:
 
     lower_left, lower_right = st.columns(
         [1.04, 0.96],
-        gap="medium",
+        gap="small",
         border=True,
     )
     analysis = result["analysis"] if result else None

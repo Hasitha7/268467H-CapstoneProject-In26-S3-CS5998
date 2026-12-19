@@ -135,6 +135,7 @@ def test_streamlit_ui_renders_without_loading_the_semantic_model():
     assert not app.exception
     assert len(app.text_area) == 0
     assert any("Resume &amp; Job Analysis" in item.value for item in app.markdown)
+    assert not any("Uploaded Files" in item.value for item in app.markdown)
     analyze_button = next(
         button for button in app.button if "Analyze Compatibility" in button.label
     )
