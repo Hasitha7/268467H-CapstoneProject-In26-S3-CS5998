@@ -36,7 +36,9 @@ To deploy privately with Streamlit Community Cloud, connect this GitHub
 repository, select `nlp-service/streamlit_app.py` as the app file, and set the
 app's sharing access to **Only specific people can view this app**. Keep the
 GitHub repository private if you also want its source code private. Community
-Cloud supports one private app per account.
+Cloud supports one private app per account. Select Python 3.11 in the deploy
+dialog; the pinned PyArrow version used by Streamlit does not support Python
+3.14. The app uses CPU-only PyTorch to avoid downloading unused CUDA packages.
 
 The app loads the semantic model when the first comparison is submitted. The
 corpus-fitted TF-IDF score remains optional and is shown when its two artifact
