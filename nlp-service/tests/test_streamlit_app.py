@@ -1,0 +1,56 @@
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from streamlit_app import get_match_label, read_text_upload, score_percentage
+
+
+@pytest.mark.parametrize(
+    ("score", "expected"),
+    [
+        (0.0, ("Not relevant", "none")),
+        (0.2499, ("Not relevant", "none")),
+        (0.25, ("Weak match", "weak")),
+        (0.5, ("Partial match", "partial")),
+        (0.75, ("Strong match", "strong")),
+    ],
+)
+def test_match_label_uses_the_ui_thresholds(score, expected):
+    assert get_match_label(score) == expected
+
+
+def test_score_percentage_matches_javascript_rounding():
+    assert score_percentage(0.505) == 51
+
+
+def test_read_text_upload_accepts_utf8_text_and_removes_bom():
+    assert read_text_upload("resume.TXT", b"\xef\xbb\xbfPython developer", 100) == (
+        "Python developer"
+    )
+
+
+@pytest.mark.parametrize(
+    ("filename", "content", "limit", "message"),
+    [
+        ("resume.pdf", b"Python", 100, ".txt"),
+        ("resume.txt", b"\xff", 100, "could not be opened"),
+        ("resume.txt", b"long text", 4, "character limit"),
+    ],
+)
+def test_read_text_upload_rejects_unsupported_or_invalid_files(
+    filename, content, limit, message
+):
+    with pytest.raises(ValueError, match=message):
+        read_text_upload(filename, content, limit)
+
+
+def test_streamlit_ui_renders_without_loading_the_semantic_model():
+    app = AppTest.from_file("streamlit_app.py").run()
+
+    assert not app.exception
+    assert len(app.text_area) == 2
+    assert any("Your comparison will appear here" in item.value for item in app.markdown)
+    app.button[1].click().run()
+    assert any(
+        "Enter both a resume and a job description" in item.value
+        for item in app.error
+    )

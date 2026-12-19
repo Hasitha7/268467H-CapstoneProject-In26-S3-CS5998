@@ -1,8 +1,9 @@
 # Resume Matcher NLP Service
 
-FastAPI service for text similarity, technical-skill extraction and matching,
-skill coverage, and evaluation against human-labelled resume/JD pairs. Python
-performs NLP only; SQL Server access, business logic, and persistence stay in
+Python service for text similarity, technical-skill extraction and matching,
+skill coverage, and evaluation against human-labelled resume/JD pairs. It
+provides a FastAPI API and a private Streamlit UI that calls the same matching
+services directly. SQL Server access, business logic, and persistence stay in
 the ASP.NET Core API.
 
 ## Requirements and startup
@@ -16,6 +17,30 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
+
+## Streamlit UI
+
+The Streamlit app provides the same resume and job-description comparison
+workflow as the React UI, including `.txt` uploads, match scores, keyword
+baseline, and skill gaps. It calls the NLP services in-process; a separate
+FastAPI server is not required.
+
+Run it locally from the repository root so file paths match Community Cloud:
+
+```powershell
+python -m pip install -r nlp-service/requirements.txt
+python -m streamlit run nlp-service/streamlit_app.py
+```
+
+To deploy privately with Streamlit Community Cloud, connect this GitHub
+repository, select `nlp-service/streamlit_app.py` as the app file, and set the
+app's sharing access to **Only specific people can view this app**. Keep the
+GitHub repository private if you also want its source code private. Community
+Cloud supports one private app per account.
+
+The app loads the semantic model when the first comparison is submitted. The
+corpus-fitted TF-IDF score remains optional and is shown when its two artifact
+paths are configured.
 
 The semantic model (`sentence-transformers/all-MiniLM-L6-v2`) is loaded once
 when the application starts. Its first download requires network access. Set
