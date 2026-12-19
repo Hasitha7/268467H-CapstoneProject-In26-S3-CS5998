@@ -1,4 +1,12 @@
+from io import BytesIO
+
 import pytest
+from pypdf import PdfWriter
+from pypdf.generic import (
+    DecodedStreamObject,
+    DictionaryObject,
+    NameObject,
+)
 from streamlit.testing.v1 import AppTest
 
 from app.config import Settings
@@ -34,12 +42,45 @@ def test_read_text_upload_accepts_utf8_text_and_removes_bom():
     )
 
 
+def _text_pdf(content: str) -> bytes:
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=200, height=100)
+    font = DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type1"),
+            NameObject("/BaseFont"): NameObject("/Helvetica"),
+        }
+    )
+    page[NameObject("/Resources")] = DictionaryObject(
+        {
+            NameObject("/Font"): DictionaryObject(
+                {NameObject("/F1"): writer._add_object(font)}
+            )
+        }
+    )
+    stream = DecodedStreamObject()
+    stream.set_data(f"BT /F1 12 Tf 10 30 Td ({content}) Tj ET".encode("ascii"))
+    page[NameObject("/Contents")] = writer._add_object(stream)
+    output = BytesIO()
+    writer.write(output)
+    return output.getvalue()
+
+
+def test_read_text_upload_extracts_text_from_pdf():
+    assert read_text_upload("resume.pdf", _text_pdf("Python developer"), 100) == (
+        "Python developer"
+    )
+
+
 @pytest.mark.parametrize(
     ("filename", "content", "limit", "message"),
     [
-        ("resume.pdf", b"Python", 100, ".txt"),
+        ("resume.docx", b"Python", 100, ".txt or .pdf"),
         ("resume.txt", b"\xff", 100, "could not be opened"),
         ("resume.txt", b"long text", 4, "character limit"),
+        ("resume.pdf", b"not a pdf", 100, "could not be opened"),
+        ("resume.pdf", _text_pdf("Python"), 3, "character limit"),
     ],
 )
 def test_read_text_upload_rejects_unsupported_or_invalid_files(
@@ -47,6 +88,27 @@ def test_read_text_upload_rejects_unsupported_or_invalid_files(
 ):
     with pytest.raises(ValueError, match=message):
         read_text_upload(filename, content, limit)
+
+
+def test_read_text_upload_explains_scanned_pdf_limitation():
+    writer = PdfWriter()
+    writer.add_blank_page(width=200, height=100)
+    output = BytesIO()
+    writer.write(output)
+
+    with pytest.raises(ValueError, match="Scanned or image-only PDFs"):
+        read_text_upload("scanned.pdf", output.getvalue(), 100)
+
+
+def test_read_text_upload_rejects_password_protected_pdf():
+    writer = PdfWriter()
+    writer.add_blank_page(width=200, height=100)
+    writer.encrypt("secret")
+    output = BytesIO()
+    writer.write(output)
+
+    with pytest.raises(ValueError, match="password-protected"):
+        read_text_upload("locked.pdf", output.getvalue(), 100)
 
 
 def test_streamlit_settings_find_repository_baseline_artifacts(tmp_path):

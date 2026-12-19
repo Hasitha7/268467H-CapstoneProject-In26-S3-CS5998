@@ -3,11 +3,14 @@ import logging
 import math
 import sys
 from dataclasses import replace
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
-import streamlit as st
 from pydantic import ValidationError
+from pypdf import PdfReader
+from pypdf.errors import PdfReadError
+import streamlit as st
 
 SERVICE_DIR = str(Path(__file__).resolve().parent)
 if SERVICE_DIR not in sys.path:
@@ -37,14 +40,46 @@ def score_percentage(score: float) -> int:
 
 
 def read_text_upload(filename: str, content: bytes, max_length: int) -> str:
-    if not filename.lower().endswith(".txt"):
-        raise ValueError("Please choose a .txt file.")
-    try:
-        text = content.decode("utf-8-sig")
-    except UnicodeDecodeError as exc:
-        raise ValueError(
-            "This file could not be opened. You can paste the text instead."
-        ) from exc
+    extension = Path(filename).suffix.lower()
+    if extension == ".txt":
+        try:
+            text = content.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise ValueError(
+                "This file could not be opened. You can paste the text instead."
+            ) from exc
+    elif extension == ".pdf":
+        try:
+            reader = PdfReader(BytesIO(content), strict=False)
+            if reader.is_encrypted:
+                raise ValueError(
+                    "This PDF is password-protected. Upload an unlocked PDF instead."
+                )
+            pages = []
+            text_length = 0
+            for page in reader.pages:
+                page_text = page.extract_text() or ""
+                text_length += len(page_text)
+                if text_length > max_length:
+                    raise ValueError(
+                        f"The file exceeds the {max_length:,}-character limit. "
+                        "Paste a shorter text."
+                    )
+                if page_text:
+                    pages.append(page_text)
+        except PdfReadError as exc:
+            raise ValueError(
+                "This PDF could not be opened. You can paste the text instead."
+            ) from exc
+        text = "\n".join(pages)
+        if not text.strip():
+            raise ValueError(
+                "No selectable text was found. Scanned or image-only PDFs aren't "
+                "supported; paste the text instead."
+            )
+    else:
+        raise ValueError("Please choose a .txt or .pdf file.")
+
     if len(text) > max_length:
         raise ValueError(
             f"The file exceeds the {max_length:,}-character limit. Paste a shorter text."
@@ -627,7 +662,7 @@ def main() -> None:
         st.markdown(
             """
             <h2 style="margin:0">Add the documents</h2>
-            <p class="panel-subtitle">Paste text or choose a .txt file for each.</p>
+            <p class="panel-subtitle">Paste text or choose a .txt or text-based PDF for each.</p>
             <span class="privacy-note">Text is analyzed to create these results</span>
             """,
             unsafe_allow_html=True,
@@ -637,8 +672,8 @@ def main() -> None:
             st.markdown("**Resume**")
             st.caption("Work history, education, and skills")
             st.file_uploader(
-                "Choose a .txt file for the resume",
-                type=["txt"],
+                "Choose a .txt or .pdf file for the resume",
+                type=["txt", "pdf"],
                 key=resume_upload_key,
                 on_change=_load_upload,
                 args=(
@@ -667,8 +702,8 @@ def main() -> None:
             st.markdown("**Job description**")
             st.caption("Responsibilities and desired skills")
             st.file_uploader(
-                "Choose a .txt file for the job description",
-                type=["txt"],
+                "Choose a .txt or .pdf file for the job description",
+                type=["txt", "pdf"],
                 key=job_upload_key,
                 on_change=_load_upload,
                 args=(
@@ -695,7 +730,7 @@ def main() -> None:
                 st.error(upload_error)
 
         st.markdown(
-            f'<p class="form-hint">Plain text only · Up to {max_length:,} characters per document</p>',
+            f'<p class="form-hint">PDFs must contain selectable text · Up to {max_length:,} extracted characters per document</p>',
             unsafe_allow_html=True,
         )
         clear_column, compare_column = st.columns([1, 1.5])

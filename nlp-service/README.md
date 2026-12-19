@@ -21,9 +21,10 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ## Streamlit UI
 
 The Streamlit app provides the same resume and job-description comparison
-workflow as the React UI, including `.txt` uploads, match scores, keyword
-baseline, and skill gaps. It calls the NLP services in-process; a separate
-FastAPI server is not required.
+workflow as the React UI, including `.txt` and text-based `.pdf` uploads, match
+scores, keyword baseline, and skill gaps. Scanned/image-only PDFs and
+password-protected PDFs are not supported. It calls the NLP services
+in-process; a separate FastAPI server is not required.
 
 Run it locally from the repository root so file paths match Community Cloud:
 
