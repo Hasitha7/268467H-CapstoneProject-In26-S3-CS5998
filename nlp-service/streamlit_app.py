@@ -657,17 +657,9 @@ def main() -> None:
     resume_upload_error_key = f"resume_upload_error_{revision}"
     job_upload_error_key = f"job_upload_error_{revision}"
 
-    left, right = st.columns([1.08, 0.92], gap="medium")
+    left, right = st.columns([1, 1], gap="medium")
     with left, st.container(border=True):
-        st.markdown(
-            """
-            <h2 style="margin:0">Add the documents</h2>
-            <p class="panel-subtitle">Paste text or choose a .txt or text-based PDF for each.</p>
-            <span class="privacy-note">Text is analyzed to create these results</span>
-            """,
-            unsafe_allow_html=True,
-        )
-        resume_column, job_column = st.columns(2, gap="small")
+        resume_column, job_column = st.columns([1, 1], gap="small")
         with resume_column:
             st.markdown("**Resume**")
             st.caption("Work history, education, and skills")

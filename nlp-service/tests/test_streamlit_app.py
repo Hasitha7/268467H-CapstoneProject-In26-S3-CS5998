@@ -135,6 +135,12 @@ def test_streamlit_ui_renders_without_loading_the_semantic_model():
     assert not app.exception
     assert len(app.text_area) == 2
     assert any("Your comparison will appear here" in item.value for item in app.markdown)
+    assert not any(
+        "Add the documents" in item.value
+        or "Paste text or choose a .txt or text-based PDF for each." in item.value
+        or "Text is analyzed to create these results" in item.value
+        for item in app.markdown
+    )
     app.button[1].click().run()
     assert any(
         "Enter both a resume and a job description" in item.value
