@@ -519,12 +519,16 @@ def _render_styles() -> None:
         .compatibility-copy h3 { margin: 0; color: var(--ink); font-size: 1.15rem; }
         .compatibility-copy p { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.76rem; }
         .metric-card {
-          min-height: 82px;
-          margin-bottom: 0.35rem;
+          box-sizing: border-box;
+          width: 100%;
+          height: 96px;
+          min-height: 96px;
+          margin: 0 0 0.55rem;
           padding: 0.52rem 0.62rem;
           border: 1px solid var(--line);
           border-radius: 11px;
           background: linear-gradient(145deg, #ffffff, #f8fbfd);
+          overflow: hidden;
         }
         .metric-title {
           display: flex;
@@ -740,7 +744,7 @@ def _render_styles() -> None:
           .compatibility-ring { width: 78px; height: 78px; flex-basis: 78px; }
           .compatibility-value { font-size: 1.35rem; }
           .compatibility-copy h3 { font-size: 0.95rem; }
-          .metric-card { min-height: 68px; padding: 0.4rem 0.5rem; }
+          .metric-card { height: 82px; min-height: 82px; margin: 0; padding: 0.4rem 0.5rem; }
           .metric-value { font-size: 0.95rem; }
           .metric-track { margin-top: 0.25rem; }
           .metric-caption { margin-top: 0.15rem; }
@@ -912,14 +916,7 @@ def _render_analysis_panel() -> None:
             for index, metric in enumerate(metrics):
                 with metric_columns[index % 2]:
                     _render_metric_card(*metric)
-            st.markdown(
-                """
-                <p class="disclaimer">
-                  Scores are guides, not probabilities or hiring decisions. A high match score is not a guarantee of job suitability.
-                </p>
-                """,
-                unsafe_allow_html=True,
-            )
+
         elif baseline:
             _render_metric_card(
                 "Keyword overlap",
@@ -979,10 +976,7 @@ def _render_skill_gap_panel(analysis: dict[str, Any] | None) -> None:
                 "No preferred-skill gaps found.",
                 "preferred",
             )
-        st.markdown(
-            f'<p class="skill-note"><strong>{html.escape(status)}</strong> · "Not found" means the skill was not identified in the resume text; it does not prove the person lacks it.</p>',
-            unsafe_allow_html=True,
-        )
+
 
 
 def _improvement_suggestions(analysis: dict[str, Any]) -> list[str]:
@@ -1296,7 +1290,7 @@ def _render_home(max_length: int) -> None:
         _render_analysis_panel()
 
     lower_left, lower_right = st.columns(
-        [1.04, 0.96],
+        [1, 1.04],
         gap="small",
         border=True,
     )
