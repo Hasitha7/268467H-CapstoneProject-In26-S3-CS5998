@@ -886,6 +886,10 @@ def _render_analysis_panel() -> None:
                 if baseline
                 else "Pairwise term overlap."
             )
+            st.markdown(
+                "<div style='height: 30px;'></div>",
+                unsafe_allow_html=True,
+            )
             metrics = [
                 (
                     "Job skills found",
@@ -912,10 +916,26 @@ def _render_analysis_panel() -> None:
                     "🧩",
                 ),
             ]
+
+            # First row - 2 metric cards
             metric_columns = st.columns(2, gap="small")
-            for index, metric in enumerate(metrics):
-                with metric_columns[index % 2]:
-                    _render_metric_card(*metric)
+
+            for index in range(2):
+                with metric_columns[index]:
+                    _render_metric_card(*metrics[index])
+
+            # Space between the two rows
+            st.markdown(
+                "<div style='height: 20px;'></div>",
+                unsafe_allow_html=True,
+            )
+
+            # Second row - 2 metric cards
+            metric_columns = st.columns(2, gap="small")
+
+            for index in range(2, 4):
+                with metric_columns[index - 2]:
+                    _render_metric_card(*metrics[index])
 
         elif baseline:
             _render_metric_card(
@@ -924,6 +944,7 @@ def _render_analysis_panel() -> None:
                 "Corpus-based keyword overlap. Full compatibility is unavailable.",
                 "🔑",
             )
+
         else:
             st.info("No scoring result is available for these documents.")
 
@@ -1271,19 +1292,30 @@ def _render_home(max_length: int) -> None:
             unsafe_allow_html=True,
         )
         with st.container(key="upload_actions"):
-            if st.button(
-                "Analyze Compatibility",
-                type="primary",
-                use_container_width=True,
-            ):
-                _run_comparison(
-                    st.session_state.get(resume_key, ""),
-                    st.session_state.get(job_key, ""),
-                    max_length,
+            analyze_col, clear_col = st.columns(
+                [2, 1],
+                gap="small",
+                vertical_alignment="center",
+            )
+
+            with analyze_col:
+                if st.button(
+                    "Analyze Compatibility",
+                    type="primary",
+                    use_container_width=True,
+                ):
+                    _run_comparison(
+                        st.session_state.get(resume_key, ""),
+                        st.session_state.get(job_key, ""),
+                        max_length,
+                    )
+
+            with clear_col:
+                st.button(
+                    "Clear",
+                    on_click=_clear_form,
+                    use_container_width=True,
                 )
-            clear_columns = st.columns([1, 1, 1])
-            with clear_columns[1]:
-                st.button("Clear", on_click=_clear_form, use_container_width=True)
 
     result = st.session_state.get("comparison_result")
     with analysis_column:
