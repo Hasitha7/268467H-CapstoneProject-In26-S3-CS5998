@@ -41,8 +41,9 @@ dialog; the pinned PyArrow version used by Streamlit does not support Python
 3.14. The app uses CPU-only PyTorch to avoid downloading unused CUDA packages.
 
 The app loads the semantic model when the first comparison is submitted. The
-corpus-fitted TF-IDF score remains optional and is shown when its two artifact
-paths are configured.
+corpus-fitted TF-IDF score is shown when its vectorizer and threshold artifacts
+are available under `ml/models` or their paths are configured. The vectorizer
+artifact is required in the repository for Streamlit Community Cloud to use it.
 
 The semantic model (`sentence-transformers/all-MiniLM-L6-v2`) is loaded once
 when the application starts. Its first download requires network access. Set

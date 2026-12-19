@@ -2,6 +2,7 @@ import html
 import logging
 import math
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -51,9 +52,45 @@ def read_text_upload(filename: str, content: bytes, max_length: int) -> str:
     return text
 
 
+def _resolve_configured_path(value: str, repo_root: Path) -> str:
+    path = Path(value)
+    if path.is_absolute():
+        return value
+    for base in (Path.cwd(), repo_root, Path(__file__).resolve().parent):
+        candidate = (base / path).resolve()
+        if candidate.is_file():
+            return str(candidate)
+    return value
+
+
+def _settings_with_baseline_artifacts(
+    settings: Settings,
+    repo_root: Path | None = None,
+) -> Settings:
+    root = repo_root or Path(__file__).resolve().parents[1]
+    vectorizer_path = settings.tfidf_baseline_vectorizer_path
+    thresholds_path = settings.tfidf_baseline_thresholds_path
+
+    if vectorizer_path is None and thresholds_path is None:
+        candidate_vectorizer = root / "ml" / "models" / "tfidf_baseline_vectorizer.joblib"
+        candidate_thresholds = root / "ml" / "models" / "tfidf_baseline_thresholds.json"
+        if candidate_vectorizer.is_file() and candidate_thresholds.is_file():
+            vectorizer_path = str(candidate_vectorizer)
+            thresholds_path = str(candidate_thresholds)
+    elif vectorizer_path and thresholds_path:
+        vectorizer_path = _resolve_configured_path(vectorizer_path, root)
+        thresholds_path = _resolve_configured_path(thresholds_path, root)
+
+    return replace(
+        settings,
+        tfidf_baseline_vectorizer_path=vectorizer_path,
+        tfidf_baseline_thresholds_path=thresholds_path,
+    )
+
+
 @st.cache_resource(show_spinner=False)
 def get_services() -> tuple[NLPServices, str | None, str | None]:
-    settings = Settings()
+    settings = _settings_with_baseline_artifacts(Settings())
     settings.validate()
     services = build_services(settings)
 

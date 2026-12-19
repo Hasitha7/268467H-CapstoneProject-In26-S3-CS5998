@@ -1,7 +1,13 @@
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from streamlit_app import get_match_label, read_text_upload, score_percentage
+from app.config import Settings
+from streamlit_app import (
+    _settings_with_baseline_artifacts,
+    get_match_label,
+    read_text_upload,
+    score_percentage,
+)
 
 
 @pytest.mark.parametrize(
@@ -41,6 +47,24 @@ def test_read_text_upload_rejects_unsupported_or_invalid_files(
 ):
     with pytest.raises(ValueError, match=message):
         read_text_upload(filename, content, limit)
+
+
+def test_streamlit_settings_find_repository_baseline_artifacts(tmp_path):
+    models_dir = tmp_path / "ml" / "models"
+    models_dir.mkdir(parents=True)
+    vectorizer = models_dir / "tfidf_baseline_vectorizer.joblib"
+    thresholds = models_dir / "tfidf_baseline_thresholds.json"
+    vectorizer.write_bytes(b"artifact")
+    thresholds.write_text("{}", encoding="utf-8")
+    settings = Settings(
+        tfidf_baseline_vectorizer_path=None,
+        tfidf_baseline_thresholds_path=None,
+    )
+
+    configured = _settings_with_baseline_artifacts(settings, tmp_path)
+
+    assert configured.tfidf_baseline_vectorizer_path == str(vectorizer)
+    assert configured.tfidf_baseline_thresholds_path == str(thresholds)
 
 
 def test_streamlit_ui_renders_without_loading_the_semantic_model():

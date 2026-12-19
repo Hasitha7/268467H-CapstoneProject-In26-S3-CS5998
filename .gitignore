@@ -32,6 +32,7 @@ obj/
 *.model
 *.h5
 *.pt
+!ml/models/tfidf_baseline_vectorizer.joblib
 
 # Environment
 .env.local
