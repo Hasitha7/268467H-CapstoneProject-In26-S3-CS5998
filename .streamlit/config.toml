@@ -5,3 +5,9 @@ backgroundColor = "#F5F7F4"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#172521"
 font = "sans serif"
+
+[theme.sidebar]
+primaryColor = "#37C99B"
+backgroundColor = "#003C36"
+secondaryBackgroundColor = "#004B40"
+textColor = "#F4FFFB"

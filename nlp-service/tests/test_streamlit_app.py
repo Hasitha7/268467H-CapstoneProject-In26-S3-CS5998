@@ -133,16 +133,54 @@ def test_streamlit_ui_renders_without_loading_the_semantic_model():
     app = AppTest.from_file("streamlit_app.py").run()
 
     assert not app.exception
-    assert len(app.text_area) == 2
-    assert any("Your comparison will appear here" in item.value for item in app.markdown)
-    assert not any(
-        "Add the documents" in item.value
-        or "Paste text or choose a .txt or text-based PDF for each." in item.value
-        or "Text is analyzed to create these results" in item.value
-        for item in app.markdown
+    assert len(app.text_area) == 0
+    assert any("Resume &amp; Job Analysis" in item.value for item in app.markdown)
+    analyze_button = next(
+        button for button in app.button if "Analyze Compatibility" in button.label
     )
-    app.button[1].click().run()
+    analyze_button.click().run()
     assert any(
-        "Enter both a resume and a job description" in item.value
+        "Upload both a resume and a job description" in item.value
         for item in app.error
     )
+
+
+def test_streamlit_ui_renders_analysis_cards_and_skill_gaps():
+    app = AppTest.from_file("streamlit_app.py").run()
+    app.session_state["comparison_result"] = {
+        "analysis": {
+            "final_score": 0.69,
+            "semantic_score": 0.72,
+            "tfidf_score": 0.08,
+            "skill_coverage_score": 0.67,
+            "required_skill_coverage_score": 0.67,
+            "matched_skills": ["Python", "React"],
+            "missing_required_skills": ["Java"],
+            "missing_preferred_skills": [],
+        },
+        "baseline": {"score": 0.08},
+    }
+
+    app.run()
+
+    assert not app.exception
+    assert any("Overall Compatibility" in item.value for item in app.markdown)
+    assert any("Required, not found" in item.value for item in app.markdown)
+
+
+@pytest.mark.parametrize(
+    ("page_label", "heading"),
+    [
+        ("How It Works", "How It Works"),
+        ("About", "About ResumeMatch"),
+    ],
+)
+def test_streamlit_sidebar_pages_render(page_label, heading):
+    app = AppTest.from_file("streamlit_app.py").run()
+    page_button = next(
+        button for button in app.button if page_label in button.label
+    )
+    page_button.click().run()
+
+    assert not app.exception
+    assert any(heading in item.value for item in app.markdown)
