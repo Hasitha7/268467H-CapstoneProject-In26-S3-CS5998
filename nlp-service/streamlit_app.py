@@ -532,7 +532,6 @@ def _render_results() -> None:
 
     analysis = result["analysis"]
     baseline = result["baseline"]
-    st.markdown('<p class="eyebrow">Your results</p>', unsafe_allow_html=True)
     heading, badge = st.columns([1.5, 1])
     with heading:
         st.markdown("### Match overview")
@@ -657,8 +656,8 @@ def main() -> None:
     resume_upload_error_key = f"resume_upload_error_{revision}"
     job_upload_error_key = f"job_upload_error_{revision}"
 
-    left, right = st.columns([1, 1], gap="medium")
-    with left, st.container(border=True):
+    left, right = st.columns([1, 1], gap="medium", border=True)
+    with left:
         resume_column, job_column = st.columns([1, 1], gap="small")
         with resume_column:
             st.markdown("**Resume**")
@@ -741,7 +740,7 @@ def main() -> None:
                 max_length,
             )
 
-    with right, st.container(border=True):
+    with right:
         _render_results()
 
 
